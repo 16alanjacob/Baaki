@@ -38,7 +38,11 @@ label{display:block;font-size:14px;color:var(--mute)}
 .mute{color:var(--mute);font-size:14px}.bad{color:var(--bad);font-weight:700}.ok{color:var(--ok);font-weight:700}
 .bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--go)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-nav button{flex:1;max-width:110px;padding:9px 2px}
+nav button{flex:1;min-width:0;max-width:100px;padding:9px 1px;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.chart button{flex:1;min-width:44px;border:0;border-radius:8px 8px 0 0;background:none;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.chart button.on{background:var(--bg);box-shadow:none}
+.chart i{display:block;width:22px;border-radius:4px 4px 0 0;background:var(--go);opacity:.5}.chart .on i{opacity:1}
 .x{border:0;background:none;color:var(--mute);padding:4px 8px}
 </style>
 </head>
@@ -48,8 +52,8 @@ nav button{flex:1;max-width:110px;padding:9px 2px}
 <script>
 const KEY='baaki-v1';
 const T={
-en:{today:'Today',plan:'Payday',bills:'Bills',goals:'Goals',can:'You can spend today',over:'Over today by',of:'Daily limit',left:'left until salary',days:'days',what:'Amount ₹',tea:'Tea',food:'Food',travel:'Travel',shop:'Shopping',other:'Other',nospend:'I spent nothing today',streak:'day streak',spent:'Spent today',none:'Nothing logged yet. Type an amount and tap what it was for.',leak:'Small leaks this month',leak2:'spends of ₹100 or less',year:'In a year that is about',buy:'Can I buy this?',check:'Check',price:'Price ₹',salary:'Monthly salary ₹',pday:'Salary date (1 to 28)',save:'Save first ₹',already:'Already spent this month, before using Baaki ₹',for:'Savings go to',spend:'Free to spend',billsT:'Bills',lock:'Lock this month’s plan',locked:'Plan locked. Savings added to your goal.',lockedAlready:'This month is already locked.',name:'Name',amt:'Amount ₹',due:'Due date (1 to 31)',add:'Add',pay:'Mark paid',paid:'Paid',dueIn:'due in',dueToday:'due today',late:'overdue by',target:'Target ₹',have:'Saved so far ₹',put:'Add money',saved:'saved this month',backup:'Backup',copy:'Copy my data',restore:'Restore pasted data',copied:'Copied. Keep it in your notes app.',bad:'That is not a Baaki backup.',example:'These are example numbers.',mine:'Start with my salary',short:'Save plus bills is more than salary. Lower one of them.',yes:'Yes. Daily limit becomes',no:'No. It is more than your free money by',undo:'Remove',paste:'Paste a backup here'},
-ml:{today:'ഇന്ന്',plan:'Salary',bills:'Bills',goals:'Goals',can:'ഇന്ന് ചെലവാക്കാവുന്നത്',over:'ഇന്ന് കൂടിയത്',of:'ദിവസ limit',left:'salary വരെ ബാക്കി',days:'ദിവസം',what:'തുക ₹',tea:'ചായ',food:'ഭക്ഷണം',travel:'യാത്ര',shop:'Shopping',other:'മറ്റുള്ളവ',nospend:'ഇന്ന് ഒന്നും ചെലവാക്കിയില്ല',streak:'ദിവസം streak',spent:'ഇന്നത്തെ ചെലവ്',none:'ഒന്നും ചേർത്തിട്ടില്ല. തുക type ചെയ്ത് എന്തിനെന്ന് tap ചെയ്യൂ.',leak:'ഈ മാസത്തെ ചോർച്ച',leak2:'ചെറിയ ചെലവുകൾ (₹100 വരെ)',year:'ഒരു വർഷം ഏകദേശം',buy:'ഇത് വാങ്ങാമോ?',check:'നോക്കൂ',price:'വില ₹',salary:'മാസ salary ₹',pday:'Salary തീയതി (1 മുതൽ 28)',save:'ആദ്യം save ₹',already:'App തുടങ്ങും മുൻപ് ഈ മാസം ചെലവായത് ₹',for:'Savings പോകേണ്ട goal',spend:'ചെലവാക്കാവുന്നത്',billsT:'Bills',lock:'ഈ മാസത്തെ plan lock ചെയ്യൂ',locked:'Lock ചെയ്തു. Savings goal-ൽ ചേർത്തു.',lockedAlready:'ഈ മാസം lock ചെയ്തു കഴിഞ്ഞു.',name:'പേര്',amt:'തുക ₹',due:'അടയ്ക്കേണ്ട തീയതി (1 മുതൽ 31)',add:'ചേർക്കൂ',pay:'അടച്ചു',paid:'അടച്ചു ✓',dueIn:'ഇനി',dueToday:'ഇന്ന് അടയ്ക്കണം',late:'വൈകി',target:'ലക്ഷ്യം ₹',have:'ഇതുവരെ ₹',put:'പണം ചേർക്കൂ',saved:'ഈ മാസം save ചെയ്തു',backup:'Backup',copy:'Data copy ചെയ്യൂ',restore:'Paste ചെയ്ത data തിരിച്ചെടുക്കൂ',copied:'Copy ആയി. Notes-ൽ സൂക്ഷിക്കൂ.',bad:'ഇത് Baaki backup അല്ല.',example:'ഇവ ഉദാഹരണ കണക്കുകൾ ആണ്.',mine:'എന്റെ salary വെച്ച് തുടങ്ങൂ',short:'Save + bills salary-യെക്കാൾ കൂടുതൽ. ഒന്ന് കുറയ്ക്കൂ.',yes:'വാങ്ങാം. ദിവസ limit ആകും',no:'വേണ്ട. ബാക്കിയേക്കാൾ കൂടുതൽ',undo:'കളയൂ',paste:'Backup ഇവിടെ paste ചെയ്യൂ'}};
+en:{history:'History',total:'Total saved with Baaki',totalNote:'Locked monthly savings plus money you added to goals.',all:'All spend',savedT:'Saved',month:'Month',unspent:'Left unspent',billsPaid:'Bills paid',entries:'Entries',nohist:'Nothing recorded yet.',today:'Today',plan:'Payday',bills:'Bills',goals:'Goals',can:'You can spend today',over:'Over today by',of:'Daily limit',left:'left until salary',days:'days',what:'Amount ₹',tea:'Tea',food:'Food',travel:'Travel',shop:'Shopping',other:'Other',nospend:'I spent nothing today',streak:'day streak',spent:'Spent today',none:'Nothing logged yet. Type an amount and tap what it was for.',leak:'Small leaks this month',leak2:'spends of ₹100 or less',year:'In a year that is about',buy:'Can I buy this?',check:'Check',price:'Price ₹',salary:'Monthly salary ₹',pday:'Salary date (1 to 28)',save:'Save first ₹',already:'Already spent this month, before using Baaki ₹',for:'Savings go to',spend:'Free to spend',billsT:'Bills',lock:'Lock this month’s plan',locked:'Plan locked. Savings added to your goal.',lockedAlready:'This month is already locked.',name:'Name',amt:'Amount ₹',due:'Due date (1 to 31)',add:'Add',pay:'Mark paid',paid:'Paid',dueIn:'due in',dueToday:'due today',late:'overdue by',target:'Target ₹',have:'Saved so far ₹',put:'Add money',saved:'saved this month',backup:'Backup',copy:'Copy my data',restore:'Restore pasted data',copied:'Copied. Keep it in your notes app.',bad:'That is not a Baaki backup.',example:'These are example numbers.',mine:'Start with my salary',short:'Save plus bills is more than salary. Lower one of them.',yes:'Yes. Daily limit becomes',no:'No. It is more than your free money by',undo:'Remove',paste:'Paste a backup here'},
+ml:{history:'History',total:'Baaki വഴി ആകെ save ചെയ്തത്',totalNote:'Lock ചെയ്ത മാസ savings + goal-ൽ ചേർത്ത പണം.',all:'ആകെ ചെലവ്',savedT:'Save',month:'മാസം',unspent:'ചെലവാക്കാതെ ബാക്കി',billsPaid:'അടച്ച bills',entries:'ചെലവുകൾ',nohist:'ഒന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.',today:'ഇന്ന്',plan:'Salary',bills:'Bills',goals:'Goals',can:'ഇന്ന് ചെലവാക്കാവുന്നത്',over:'ഇന്ന് കൂടിയത്',of:'ദിവസ limit',left:'salary വരെ ബാക്കി',days:'ദിവസം',what:'തുക ₹',tea:'ചായ',food:'ഭക്ഷണം',travel:'യാത്ര',shop:'Shopping',other:'മറ്റുള്ളവ',nospend:'ഇന്ന് ഒന്നും ചെലവാക്കിയില്ല',streak:'ദിവസം streak',spent:'ഇന്നത്തെ ചെലവ്',none:'ഒന്നും ചേർത്തിട്ടില്ല. തുക type ചെയ്ത് എന്തിനെന്ന് tap ചെയ്യൂ.',leak:'ഈ മാസത്തെ ചോർച്ച',leak2:'ചെറിയ ചെലവുകൾ (₹100 വരെ)',year:'ഒരു വർഷം ഏകദേശം',buy:'ഇത് വാങ്ങാമോ?',check:'നോക്കൂ',price:'വില ₹',salary:'മാസ salary ₹',pday:'Salary തീയതി (1 മുതൽ 28)',save:'ആദ്യം save ₹',already:'App തുടങ്ങും മുൻപ് ഈ മാസം ചെലവായത് ₹',for:'Savings പോകേണ്ട goal',spend:'ചെലവാക്കാവുന്നത്',billsT:'Bills',lock:'ഈ മാസത്തെ plan lock ചെയ്യൂ',locked:'Lock ചെയ്തു. Savings goal-ൽ ചേർത്തു.',lockedAlready:'ഈ മാസം lock ചെയ്തു കഴിഞ്ഞു.',name:'പേര്',amt:'തുക ₹',due:'അടയ്ക്കേണ്ട തീയതി (1 മുതൽ 31)',add:'ചേർക്കൂ',pay:'അടച്ചു',paid:'അടച്ചു ✓',dueIn:'ഇനി',dueToday:'ഇന്ന് അടയ്ക്കണം',late:'വൈകി',target:'ലക്ഷ്യം ₹',have:'ഇതുവരെ ₹',put:'പണം ചേർക്കൂ',saved:'ഈ മാസം save ചെയ്തു',backup:'Backup',copy:'Data copy ചെയ്യൂ',restore:'Paste ചെയ്ത data തിരിച്ചെടുക്കൂ',copied:'Copy ആയി. Notes-ൽ സൂക്ഷിക്കൂ.',bad:'ഇത് Baaki backup അല്ല.',example:'ഇവ ഉദാഹരണ കണക്കുകൾ ആണ്.',mine:'എന്റെ salary വെച്ച് തുടങ്ങൂ',short:'Save + bills salary-യെക്കാൾ കൂടുതൽ. ഒന്ന് കുറയ്ക്കൂ.',yes:'വാങ്ങാം. ദിവസ limit ആകും',no:'വേണ്ട. ബാക്കിയേക്കാൾ കൂടുതൽ',undo:'കളയൂ',paste:'Backup ഇവിടെ paste ചെയ്യൂ'}};
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const date=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -89,18 +93,51 @@ function streak(S,today){
   let n=0;while(has.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n;
 }
 
+const CATS=['tea','food','travel','shop','other'];
+/* one record per salary month; the current one follows the plan, older ones stay as they were */
+function rec(S,k){return S.months[k]||(S.months[k]={plan:null,saved:null,added:0,paid:[]})}
+function sync(S,today){
+  if(!S.months){
+    S.months={};
+    S.locked.forEach(d=>rec(S,d.slice(0,7)).saved=S.save);
+    const c=cycle(S.payday,today);
+    S.bills.filter(b=>b.paid===c.start).forEach(b=>rec(S,c.start.slice(0,7)).paid.push({id:b.id,name:b.name,amt:b.amt}));
+  }
+  if(!S.salary)return;
+  const c=cycle(S.payday,today);
+  rec(S,c.start.slice(0,7)).plan={salary:S.salary,save:S.save,bills:S.bills.reduce((a,b)=>a+b.amt,0),already:S.already&&S.already.cycle===c.start?S.already.amt:0};
+}
+function history(S,today){
+  const now=cycle(S.payday,today).start.slice(0,7),by={};
+  const get=k=>by[k]||(by[k]={key:k,saved:0,all:0,tea:0,food:0,travel:0,shop:0,other:0,list:[],paid:[],unspent:null});
+  get(now);
+  S.spends.forEach(x=>{const m=get(cycle(S.payday,x.d).start.slice(0,7));m.all+=x.amt;m[CATS.includes(x.cat)?x.cat:'other']+=x.amt;m.list.push(x)});
+  Object.entries(S.months||{}).forEach(([k,r])=>{
+    if(r.saved===null&&!r.added&&!r.paid.length&&!r.plan&&!by[k])return;
+    const m=get(k);m.saved=(r.saved||0)+r.added;m.paid=r.paid;
+    if(r.plan&&k<now)m.unspent=r.plan.salary-r.plan.save-r.plan.bills-r.plan.already-m.all;
+  });
+  return Object.values(by).sort((a,b)=>a.key<b.key?-1:1);
+}
+const monthName=(k,long)=>date(k+'-01').toLocaleDateString('en-IN',long?{month:'long',year:'numeric'}:{month:'short'});
 function sample(){
   const t=new Date(),ago=n=>{const d=new Date(t);d.setDate(d.getDate()-n);return iso(d)};
-  return{example:true,lang:'en',salary:25000,payday:1,save:6000,already:null,locked:[],zero:[],
+  const months={},old=[];
+  [[3,5000,900,2100,600,1400],[2,6000,760,1800,820,500],[1,6000,640,1500,700,1900]].forEach(([n,saved,tea,food,travel,shop])=>{
+    const d=iso(new Date(t.getFullYear(),t.getMonth()-n,10));
+    months[d.slice(0,7)]={plan:{salary:25000,save:saved,bills:9249,already:0},saved,added:0,paid:[{id:'b1',name:'Rent',amt:6500}]};
+    Object.entries({tea,food,travel,shop}).forEach(([cat,amt])=>old.push({id:cat+n,d,amt,cat}));
+  });
+  return{months,example:true,lang:'en',salary:25000,payday:1,save:6000,already:null,locked:[],zero:[],
     bills:[{id:'b1',name:'Rent',amt:6500,day:5,paid:''},{id:'b2',name:'Bike EMI',amt:2400,day:12,paid:''},{id:'b3',name:'Recharge',amt:349,day:18,paid:''}],
     goals:[{id:'g1',name:'Bike',target:80000,saved:32000}],
-    spends:[{id:'s1',d:ago(0),amt:15,cat:'tea'},{id:'s2',d:ago(1),amt:120,cat:'food'},{id:'s3',d:ago(1),amt:50,cat:'travel'},{id:'s4',d:ago(2),amt:20,cat:'tea'}]};
+    spends:[{id:'s1',d:ago(0),amt:15,cat:'tea'},{id:'s2',d:ago(1),amt:120,cat:'food'},{id:'s3',d:ago(1),amt:50,cat:'travel'},{id:'s4',d:ago(2),amt:20,cat:'tea'},...old]};
 }
-let S,tab='today',msg='';
+let S,tab='today',msg='',metric='saved',sel='';
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!valid(S))S=sample();
 function valid(o){return!!o&&typeof o.salary==='number'&&['bills','goals','spends','zero','locked'].every(k=>Array.isArray(o[k]))}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function store(){sync(S,iso(new Date()));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 function render(){
   const t=T[S.lang]||T.en,now=iso(new Date()),m=money(S,now);
@@ -143,8 +180,23 @@ function render(){
     h+=S.goals.map(g=>{const p=Math.min(100,Math.floor(g.saved/g.target*100));return`<section class="card stack"><div class="row" style="justify-content:space-between"><h2>${esc(g.name)} · ${p}%</h2><button class="x" data-a="delgoal" data-id="${g.id}" aria-label="${t.undo}">✕</button></div><div class="bar"><i style="width:${p}%"></i></div><div>${rs(g.saved)} / ${rs(g.target)}</div><div class="row" style="flex-wrap:nowrap"><input id="p-${g.id}" type="number" placeholder="${t.amt}" aria-label="${t.amt}"><button data-a="put" data-id="${g.id}">${t.put}</button></div></section>`}).join('');
     h+=`<section class="card stack"><input id="gn" placeholder="${t.name}" aria-label="${t.name}"><input id="gt" type="number" placeholder="${t.target}" aria-label="${t.target}"><input id="gs" type="number" placeholder="${t.have}" aria-label="${t.have}"><button class="go" data-a="addgoal">${t.add}</button></section>`;
   }
+  if(tab==='history'){
+    const H=history(S,now),total=H.reduce((a,x)=>a+x.saved,0),shown=H.slice(-12);
+    const cur=H.find(x=>x.key===sel)||H[H.length-1];
+    const names={saved:t.savedT,all:t.all,tea:t.tea,food:t.food,travel:t.travel,shop:t.shop,other:t.other};
+    const max=Math.max(1,...shown.map(x=>x[metric]));
+    const short=v=>v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v));
+    h+=`<section class="note"><div>${t.total}</div><div class="big">${rs(total)}</div><div>${t.totalNote}</div></section>
+    <section class="card stack"><div class="row">${Object.keys(names).map(k=>`<button data-a="metric" data-id="${k}" class="${metric===k?'on':''}" aria-pressed="${metric===k}">${names[k]}</button>`).join('')}</div>
+    <h2>${names[metric]} ₹</h2>
+    <div class="chart">${shown.map(x=>`<button data-a="sel" data-id="${x.key}" class="${x===cur?'on':''}" title="${monthName(x.key,true)}: ${rs(x[metric])}" aria-label="${monthName(x.key,true)}: ${rs(x[metric])}"><span>${short(x[metric])}</span><i style="height:${Math.round(x[metric]/max*120)}px"></i><span>${monthName(x.key)}</span></button>`).join('')}</div></section>
+    <section class="card"><label>${t.month}<select id="sel">${H.slice().reverse().map(x=>`<option value="${x.key}"${x===cur?' selected':''}>${monthName(x.key,true)}</option>`).join('')}</select></label>
+    ${[[t.savedT,cur.saved],[t.all,cur.all],...CATS.map(c=>[t[c],cur[c]]),...(cur.unspent===null?[]:[[t.unspent,cur.unspent]])].map(([n,v])=>`<div class="line"><span>${n}</span><b>${rs(v)}</b></div>`).join('')}</section>
+    <section class="card"><h2>${t.billsPaid}</h2>${cur.paid.map(b=>`<div class="line"><span>${esc(b.name)}</span><span>${rs(b.amt)}</span></div>`).join('')||`<p class="mute">${t.nohist}</p>`}</section>
+    <section class="card"><h2>${t.entries}</h2>${cur.list.slice().sort((a,b)=>a.d<b.d?1:-1).map(x=>`<div class="line"><span>${date(x.d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${t[x.cat]||t.other}</span><span>${rs(x.amt)}</span></div>`).join('')||`<p class="mute">${t.nohist}</p>`}</section>`;
+  }
   document.getElementById('app').innerHTML=h;
-  document.getElementById('nav').innerHTML=['today','plan','bills','goals'].map(k=>`<button data-a="tab" data-id="${k}" class="${tab===k?'on':''}">${t[k]}</button>`).join('');
+  document.getElementById('nav').innerHTML=['today','plan','bills','goals','history'].map(k=>`<button data-a="tab" data-id="${k}" class="${tab===k?'on':''}">${t[k]}</button>`).join('');
 }
 function when(b,m,now,t){
   const n=gap(now,dueDate(b.day,m.start));
@@ -158,23 +210,26 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,k=el.dataset.id,t=T[S.lang]||T.en,now=iso(new Date()),m=money(S,now);
   msg='';
   if(a==='tab'){tab=k;scrollTo(0,0)}
+  if(a==='metric')metric=k;
+  if(a==='sel')sel=k;
+  sync(S,now);
   if(a==='lang')S.lang=S.lang==='en'?'ml':'en';
-  if(a==='mine'){S={example:false,lang:S.lang,salary:0,payday:1,save:0,already:null,locked:[],zero:[],bills:[],goals:[{id:id(),name:'Emergency',target:25000,saved:0}],spends:[]};tab='plan'}
+  if(a==='mine'){S={example:false,lang:S.lang,salary:0,payday:1,save:0,already:null,locked:[],zero:[],months:{},bills:[],goals:[{id:id(),name:'Emergency',target:25000,saved:0}],spends:[]};tab='plan'}
   if(a==='spend'){const v=num('amt');if(!v){document.getElementById('amt').focus();return}S.spends.push({id:id(),d:now,amt:v,cat:k})}
   if(a==='del')S.spends=S.spends.filter(x=>x.id!==k);
   if(a==='zero'&&!S.zero.includes(now))S.zero.push(now);
   if(a==='buy'){const v=num('price');if(!v)return;msg=v>m.left?`${t.no} ${rs(v-Math.max(0,m.left))}`:`${t.yes} ${rs(Math.max(0,Math.floor((m.free-(m.free-m.left)-v)/m.days)))}`;scrollTo(0,0)}
-  if(a==='paid')S.bills.find(b=>b.id===k).paid=m.start;
+  if(a==='paid'){const b=S.bills.find(x=>x.id===k);b.paid=m.start;rec(S,m.start.slice(0,7)).paid.push({id:b.id,name:b.name,amt:b.amt})}
   if(a==='delbill')S.bills=S.bills.filter(b=>b.id!==k);
   if(a==='delgoal')S.goals=S.goals.filter(g=>g.id!==k);
-  if(a==='put'){const v=num('p-'+k);if(!v)return;S.goals.find(g=>g.id===k).saved+=v}
+  if(a==='put'){const v=num('p-'+k);if(!v)return;S.goals.find(g=>g.id===k).saved+=v;rec(S,m.start.slice(0,7)).added+=v}
   if(a==='addbill'){const n=val('bn'),v=num('ba'),d=Math.round(num('bd'));if(!n||!v||d<1||d>31)return;S.bills.push({id:id(),name:n,amt:v,day:d,paid:''})}
   if(a==='addgoal'){const n=val('gn'),v=num('gt');if(!n||!v)return;S.goals.push({id:id(),name:n,target:v,saved:num('gs')})}
   if(a==='lock'){
     readPlan();const c=money(S,now),g=S.goals.find(x=>x.id===val('goal'));
     if(c.free<0)msg=t.short;
-    else if(S.locked.includes(c.start))msg=t.lockedAlready;
-    else if(S.salary){S.locked.push(c.start);if(g)g.saved+=S.save;msg=t.locked}
+    else if(S.locked.includes(c.start)||(S.months[c.start.slice(0,7)]||{}).saved!=null)msg=t.lockedAlready;
+    else if(S.salary){S.locked.push(c.start);rec(S,c.start.slice(0,7)).saved=S.save;if(g)g.saved+=S.save;msg=t.locked}
     scrollTo(0,0);
   }
   if(a==='copy'){
@@ -191,11 +246,13 @@ function readPlan(){
   S.already={cycle:cycle(S.payday,iso(new Date())).start,amt:num('already')};
 }
 document.addEventListener('change',e=>{
+  if(e.target.id==='sel'){sel=e.target.value;render();return}
   if(['salary','payday','save','already'].includes(e.target.id)){readPlan();store();
     /* refresh totals after focus has moved, keeping the next field active */
     setTimeout(()=>{const f=document.activeElement&&document.activeElement.id;render();if(f){const n=document.getElementById(f);if(n)n.focus()}},0)}
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='today')render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='today'){store();render()}});
+sync(S,iso(new Date()));if(!S.example)store();
 render();
 </script>
 
