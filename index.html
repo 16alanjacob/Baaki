@@ -19,9 +19,18 @@
 :root[data-theme="dark"]{--bg:#14121d;--card:#1e1b2b;--ink:#eeecf6;--mute:#a9a4be;--line:#353147;--note:#3a2d6b;--noteink:#f0ebff;--go:#b9a6ff;--gotext:#1a1235;--bad:#ff8a80;--badbg:#4d1f22;--ok:#6fd6a5;color-scheme:dark;
 --card50:rgba(30,27,43,.5);--go50:rgba(185,166,255,.5);--note50:rgba(58,45,107,.5);--badbg50:rgba(77,31,34,.5)}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--f);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px calc(90px + env(safe-area-inset-bottom,0px));position:relative;background-image:var(--bgimg,none);background-size:cover;background-position:center;background-attachment:fixed}
-body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.5;pointer-events:none;z-index:0}
-main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+html{background:var(--bg)}
+body{background:transparent;color:var(--ink);font:16px/1.45 var(--f);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px calc(90px + env(safe-area-inset-bottom,0px));position:relative;overflow-x:hidden}
+/* the picture lives in its own fixed layer, so scrolling can never resize or move it */
+#bgwrap{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
+#bgwrap.on{display:block}
+#bgwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform-origin:center center;z-index:0;will-change:transform}
+#bgwrap::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:.5;z-index:1}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;will-change:transform,opacity}
+@keyframes slideL{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
+main.anim-l{animation:slideL .22s ease}
+main.anim-r{animation:slideR .22s ease}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:1}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:26px;margin:0;font-weight:800}h2{font-size:18px;margin:0 0 8px}
@@ -58,15 +67,22 @@ body.hasbg .note.over{background:var(--badbg50)}
 body.hasbg button.go{background:var(--go50)}
 body.hasbg .x,body.hasbg .chart button{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 body.hasbg nav,body.hasbg nav button{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* background adjust popup */
+#bgmodal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#bgmodal .card{width:100%;max-width:420px;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+#bgprev{position:relative;width:100%;max-width:calc(52vh * var(--ar,.5));margin:0 auto;aspect-ratio:var(--ar,.5);overflow:hidden;border-radius:12px;border:1px solid var(--line);touch-action:none;cursor:grab;background:#000}
+#bgpreimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center center;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+#bgmodal input[type=range]{padding:0;background:none;border:0}
 </style>
 </head>
 <body>
+<div id="bgwrap" aria-hidden="true"><img id="bgimg" alt="" draggable="false"></div>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
 const KEY='manapool-v1';
 const T={
-saveF:'Save ₹',goesTo:'Savings go to',addSave:'Add another save',update:'Update this month’s savings',bin:'Trash',restoreI:'Restore',forever:'Delete forever',empty:'Empty trash',binEmpty:'Trash is empty.',earlier:'Earlier balance',fromPlan:'Payday',added:'Added',savings:'Savings records',delMonth:'Delete this month',delAsk:'Move all entries and savings of this month to Trash?',yesDel:'Move to Trash',cancel:'Cancel',hold:'Long press a month to delete it.',noGoal:'No goal',once:'One-time',monthly:'Monthly',mAmt:'Monthly amount ₹',perMonth:'every month',autoSave:'Every month this amount adds itself to the goal.',month1:'Month',back:'Back',history:'History',total:'Total saved with Manapool',totalNote:'Locked monthly savings plus money you added to goals.',all:'All spend',savedT:'Saved',month:'Month',unspent:'Left unspent',billsPaid:'Bills paid',entries:'Entries',nohist:'Nothing recorded yet.',today:'Today',plan:'Payday',bills:'Bills',goals:'Goals',can:'You can spend today',over:'Over today by',of:'Daily limit',left:'left until salary',days:'days',what:'Amount ₹',tea:'Tea',food:'Food',travel:'Travel',shop:'Shopping',other:'Other',nospend:'I spent nothing today',streak:'day streak',spent:'Spent today',none:'Nothing logged yet. Type an amount and tap what it was for.',leak:'Small leaks this month',leak2:'spends of ₹100 or less',year:'In a year that is about',buy:'Can I buy this?',check:'Check',price:'Price ₹',salary:'Monthly salary ₹',pday:'Salary date (1 to 28)',save:'Save first ₹',already:'Already spent this month, before using Manapool ₹',for:'Savings go to',spend:'Free to spend',billsT:'Bills',lock:'Lock this month’s plan',locked:'Plan locked. Savings added to your goal.',lockedAlready:'This month is already locked.',name:'Name',amt:'Amount ₹',due:'Due date (1 to 31)',add:'Add',pay:'Mark paid',paid:'Paid',dueIn:'due in',dueToday:'due today',late:'overdue by',target:'Target ₹',have:'Saved so far ₹',put:'Add money',saved:'saved this month',backup:'Backup',copy:'Copy my data',restore:'Restore pasted data',copied:'Copied. Keep it in your notes app.',bad:'That is not a Manapool backup.',example:'These are example numbers.',mine:'Start with my salary',short:'Save plus bills is more than salary. Lower one of them.',yes:'Yes. Daily limit becomes',no:'No. It is more than your free money by',undo:'Remove',paste:'Paste a backup here',bg:'Background',pickBg:'Choose background image',clearBg:'Remove background',bgFail:'Could not save that image. Try a smaller one.'};
+saveF:'Save ₹',goesTo:'Savings go to',addSave:'Add another save',update:'Update this month’s savings',bin:'Trash',restoreI:'Restore',forever:'Delete forever',empty:'Empty trash',binEmpty:'Trash is empty.',earlier:'Earlier balance',fromPlan:'Payday',added:'Added',savings:'Savings records',delMonth:'Delete this month',delAsk:'Move all entries and savings of this month to Trash?',yesDel:'Move to Trash',cancel:'Cancel',hold:'Long press a month to delete it.',noGoal:'No goal',once:'One-time',monthly:'Monthly',mAmt:'Monthly amount ₹',perMonth:'every month',autoSave:'Every month this amount adds itself to the goal.',month1:'Month',back:'Back',history:'History',total:'Total saved with Manapool',totalNote:'Locked monthly savings plus money you added to goals.',all:'All spend',savedT:'Saved',month:'Month',unspent:'Left unspent',billsPaid:'Bills paid',entries:'Entries',nohist:'Nothing recorded yet.',today:'Today',plan:'Payday',bills:'Bills',goals:'Goals',can:'You can spend today',over:'Over today by',of:'Daily limit',left:'left until salary',days:'days',what:'Amount ₹',tea:'Tea',food:'Food',travel:'Travel',shop:'Shopping',other:'Other',nospend:'I spent nothing today',streak:'day streak',spent:'Spent today',none:'Nothing logged yet. Type an amount and tap what it was for.',leak:'Small leaks this month',leak2:'spends of ₹100 or less',year:'In a year that is about',buy:'Can I buy this?',check:'Check',price:'Price ₹',salary:'Monthly salary ₹',pday:'Salary date (1 to 28)',save:'Save first ₹',already:'Already spent this month, before using Manapool ₹',for:'Savings go to',spend:'Free to spend',billsT:'Bills',lock:'Lock this month’s plan',locked:'Plan locked. Savings added to your goal.',lockedAlready:'This month is already locked.',name:'Name',amt:'Amount ₹',due:'Due date (1 to 31)',add:'Add',pay:'Mark paid',paid:'Paid',dueIn:'due in',dueToday:'due today',late:'overdue by',target:'Target ₹',have:'Saved so far ₹',put:'Add money',saved:'saved this month',backup:'Backup',copy:'Copy my data',restore:'Restore pasted data',copied:'Copied. Keep it in your notes app.',bad:'That is not a Manapool backup.',example:'These are example numbers.',mine:'Start with my salary',short:'Save plus bills is more than salary. Lower one of them.',yes:'Yes. Daily limit becomes',no:'No. It is more than your free money by',undo:'Remove',paste:'Paste a backup here',bg:'Background',pickBg:'Choose background image',adjustBg:'Adjust picture',clearBg:'Remove background',bgFail:'Could not save that image. Try a smaller one.',zoom:'Zoom',dragHint:'Drag the picture to position it inside the frame.',done:'Done',reset:'Reset'};
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const date=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -180,12 +196,13 @@ function sample(){
     dep.push({id:'p'+n,goal:'g1',amt:saved,m:d.slice(0,7),d,type:'plan'});
     Object.entries({tea,food,travel,shop}).forEach(([cat,amt])=>old.push({id:cat+n,d,amt,cat}));
   });
-  return{months,dep,bin:[],splits:[{goal:'g1',amt:6000}],example:true,salary:25000,payday:1,save:6000,already:null,locked:[],zero:[],
+  return{months,dep,bin:[],splits:[{goal:'g1',amt:6000}],example:true,salary:25000,payday:1,save:6000,already:null,locked:[],zero:[],bg:null,bgZoom:1,bgX:0,bgY:0,
     bills:[{id:'b1',name:'Rent',amt:6500,day:5,paid:''},{id:'b2',name:'Bike EMI',amt:2400,day:12,paid:''},{id:'b3',name:'Recharge',amt:349,day:18,paid:''}],
     goals:[{id:'g1',name:'Bike',target:80000,base:15000}],
     spends:[{id:'s1',d:ago(0),amt:15,cat:'tea'},{id:'s2',d:ago(1),amt:120,cat:'food'},{id:'s3',d:ago(1),amt:50,cat:'travel'},{id:'s4',d:ago(2),amt:20,cat:'tea'},...old]};
 }
-let S,tab='today',msg='',metric='saved',sel='',ask='',hold=0,held=false,gkind='once';
+const PAGES=['today','plan','bills','goals','history'];
+let S,tab='today',msg='',metric='saved',sel='',ask='',hold=0,held=false,gkind='once',anim='',bgEdit=null,bgShown='';
 let raw=null;
 try{raw=localStorage.getItem(KEY)}catch(e){}
 if(!raw){try{raw=localStorage.getItem('baaki-v1')}catch(e){};if(raw){try{localStorage.setItem(KEY,raw);localStorage.removeItem('baaki-v1')}catch(e){}}}
@@ -193,9 +210,67 @@ try{S=JSON.parse(raw)}catch(e){}
 if(!valid(S))S=sample();
 function valid(o){return!!o&&typeof o.salary==='number'&&['bills','goals','spends','zero','locked'].every(k=>Array.isArray(o[k]))}
 function store(){sync(S,iso(new Date()));try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+
+/* the picture is drawn once into #bgwrap; only its transform changes, so scrolling never disturbs it */
 function applyBg(){
-  document.documentElement.style.setProperty('--bgimg',S.bg?`url("${S.bg}")`:'none');
-  document.body.classList.toggle('hasbg',!!S.bg);
+  const wrap=document.getElementById('bgwrap'),img=document.getElementById('bgimg');
+  const on=!!S.bg;
+  wrap.classList.toggle('on',on);
+  document.body.classList.toggle('hasbg',on);
+  if(!on){bgShown='';img.removeAttribute('src');img.style.transform='';return}
+  if(bgShown!==S.bg){img.src=S.bg;bgShown=S.bg}
+  const z=Math.max(1,Math.min(4,Number(S.bgZoom)||1));
+  const m=50*(z-1);
+  const x=Math.max(-m,Math.min(m,Number(S.bgX)||0));
+  const y=Math.max(-m,Math.min(m,Number(S.bgY)||0));
+  img.style.transform=`translate(${x}%,${y}%) scale(${z})`;
+}
+
+function bgEditorHTML(){
+  if(!bgEdit||!S.bg)return'';
+  const ar=Math.max(0.3,Math.min(1.6,(window.innerWidth||400)/(window.innerHeight||800)));
+  const z=bgEdit.zoom;
+  return `<div id="bgmodal" role="dialog" aria-modal="true" aria-label="${T.adjustBg}">
+  <section class="card stack">
+    <h2 style="margin:0">${T.adjustBg}</h2>
+    <div id="bgprev" style="--ar:${ar.toFixed(4)}">
+      <img id="bgpreimg" alt="" draggable="false" src="${S.bg}" style="transform:translate(${bgEdit.x}%,${bgEdit.y}%) scale(${z})">
+    </div>
+    <label>${T.zoom} <span id="bgzv" class="mute">${z.toFixed(2)}×</span><input id="bgzoom" type="range" min="1" max="4" step="0.05" value="${z}"></label>
+    <div class="mute">${T.dragHint}</div>
+    <div class="row"><button class="go" data-a="bgapply">${T.done}</button><button data-a="bgcancel">${T.cancel}</button><button data-a="bgreset">${T.reset}</button></div>
+  </section></div>`;
+}
+function wireBgEditor(){
+  const prev=document.getElementById('bgprev'),img=document.getElementById('bgpreimg'),zoom=document.getElementById('bgzoom'),zv=document.getElementById('bgzv');
+  if(!prev||!img||!zoom||!bgEdit)return;
+  const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
+  const draw=()=>{img.style.transform=`translate(${bgEdit.x}%,${bgEdit.y}%) scale(${bgEdit.zoom})`};
+  let drag=null;
+  prev.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    try{prev.setPointerCapture(e.pointerId)}catch(x){}
+    drag={x:e.clientX,y:e.clientY,ox:bgEdit.x,oy:bgEdit.y};
+    prev.style.cursor='grabbing';
+  });
+  prev.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const r=prev.getBoundingClientRect();if(!r.width||!r.height)return;
+    const m=50*(bgEdit.zoom-1);
+    bgEdit.x=clamp(drag.ox+(e.clientX-drag.x)/r.width*100,-m);
+    bgEdit.y=clamp(drag.oy+(e.clientY-drag.y)/r.height*100,-m);
+    draw();
+  });
+  const end=()=>{drag=null;prev.style.cursor='grab'};
+  prev.addEventListener('pointerup',end);
+  prev.addEventListener('pointercancel',end);
+  zoom.addEventListener('input',()=>{
+    bgEdit.zoom=Math.max(1,Math.min(4,Number(zoom.value)||1));
+    const m=50*(bgEdit.zoom-1);
+    bgEdit.x=clamp(bgEdit.x,m);bgEdit.y=clamp(bgEdit.y,m);
+    zv.textContent=bgEdit.zoom.toFixed(2)+'×';
+    draw();
+  });
 }
 
 function render(){
@@ -261,16 +336,21 @@ function render(){
     <section class="card"><h2>${t.billsPaid}</h2>${cur.paid.map(b=>`<div class="line"><span>${esc(b.name)}</span><span>${rs(b.amt)}</span></div>`).join('')||`<p class="mute">${t.nohist}</p>`}</section>
     <section class="card"><h2>${t.entries}</h2>${cur.list.slice().sort((a,b)=>a.d<b.d?1:-1).map(x=>`<div class="line"><span>${date(x.d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${t[x.cat]||t.other}</span><span>${rs(x.amt)} <button class="x" data-a="del" data-id="${x.id}" aria-label="${t.undo}">✕</button></span></div>`).join('')||`<p class="mute">${t.nohist}</p>`}</section>
     <section class="card stack"><h2>${t.backup}</h2><button data-a="copy">${t.copy}</button><textarea id="blob" rows="3" placeholder="${t.paste}" aria-label="${t.paste}"></textarea><button data-a="restore">${t.restore}</button></section>
-    <section class="card stack"><h2>${t.bg}</h2><input id="bgfile" type="file" accept="image/*" style="display:none"><button data-a="pickbg">${t.pickBg}</button>${S.bg?`<button data-a="clearbg">${t.clearBg}</button>`:''}</section>
+    <section class="card stack"><h2>${t.bg}</h2><input id="bgfile" type="file" accept="image/*" style="display:none"><button data-a="pickbg">${t.pickBg}</button>${S.bg?`<button data-a="bgadjust">${t.adjustBg}</button><button data-a="clearbg">${t.clearBg}</button>`:''}</section>
     <div class="row"><button class="icon" data-a="tab" data-id="bin" aria-label="${t.bin}" title="${t.bin}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>${t.bin}${S.bin.length?' · '+S.bin.length:''}</button></div>`;
   }
   if(tab==='bin'){
     h+=`<section class="card"><h2>${t.bin}</h2>${S.bin.map(x=>`<div class="line"><span><b>${esc(x.type==='spend'?(t[x.label]||t.other):x.type==='dep'||x.type==='base'?t.savedT+' · '+(x.label||t.noGoal):x.label)}</b> ${rs(x.amt)}<br><span class="mute">${date(x.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span></span><span class="row"><button data-a="untrash" data-id="${x.id}">${t.restoreI}</button><button class="x" data-a="forever" data-id="${x.id}" aria-label="${t.forever}" title="${t.forever}">✕</button></span></div>`).join('')||`<p class="mute">${t.binEmpty}</p>`}</section>
     <div class="row"><button data-a="tab" data-id="history">${t.back}</button>${S.bin.length?`<button class="danger" data-a="empty">${t.empty}</button>`:''}</div>`;
   }
-  document.getElementById('app').innerHTML=h;
-  document.getElementById('nav').innerHTML=['today','plan','bills','goals','history'].map(k=>`<button data-a="tab" data-id="${k}" class="${tab===k?'on':''}">${t[k]}</button>`).join('');
+  h+=bgEditorHTML();
+  const app=document.getElementById('app');
+  app.innerHTML=h;
+  document.getElementById('nav').innerHTML=PAGES.map(k=>`<button data-a="tab" data-id="${k}" class="${tab===k?'on':''}">${t[k]}</button>`).join('');
+  app.classList.remove('anim-l','anim-r');
+  if(anim){void app.offsetWidth;app.classList.add('anim-'+anim);anim=''}
   applyBg();
+  if(bgEdit)wireBgEditor();
 }
 function summary(t,m){
   const names=S.splits.filter(p=>p.amt).map(p=>{const g=S.goals.find(g=>g.id===p.goal);return`<div class="line"><span>${t.savedT} · ${g?esc(g.name):t.noGoal}</span><b>${rs(p.amt)}</b></div>`}).join('');
@@ -296,10 +376,13 @@ function setBg(file){
       const c=document.createElement('canvas');c.width=w;c.height=h;
       c.getContext('2d').drawImage(img,0,0,w,h);
       const data=c.toDataURL('image/jpeg',0.72);
-      const old=S.bg;S.bg=data;
-      if(!store()){S.bg=old;msg=T.bgFail;render();return}
+      const old={bg:S.bg,z:S.bgZoom,x:S.bgX,y:S.bgY};
+      S.bg=data;S.bgZoom=1;S.bgX=0;S.bgY=0;
+      if(!store()){S.bg=old.bg;S.bgZoom=old.z;S.bgX=old.x;S.bgY=old.y;msg=T.bgFail;render();return}
+      bgEdit={zoom:1,x:0,y:0};
       render();
     };
+    img.onerror=()=>{msg=T.bgFail;render()};
     img.src=reader.result;
   };
   reader.readAsDataURL(file);
@@ -307,6 +390,7 @@ function setBg(file){
 
 document.addEventListener('click',e=>{
   if(held){held=false;return}
+  if(bgEdit&&e.target&&e.target.id==='bgmodal'){bgEdit=null;render();return}
   const el=e.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a,k=el.dataset.id,t=T,now=iso(new Date()),m=money(S,now);
   msg='';
@@ -317,12 +401,20 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='pickbg'){const f=document.getElementById('bgfile');if(f)f.click();return}
-  if(a==='clearbg'){S.bg=null;store();render();return}
-  if(a==='tab'){tab=k;ask='';scrollTo(0,0)}
+  if(a==='bgadjust'){bgEdit={zoom:Number(S.bgZoom)||1,x:Number(S.bgX)||0,y:Number(S.bgY)||0};render();return}
+  if(a==='bgapply'){if(bgEdit){S.bgZoom=bgEdit.zoom;S.bgX=bgEdit.x;S.bgY=bgEdit.y;bgEdit=null}store();render();return}
+  if(a==='bgcancel'){bgEdit=null;render();return}
+  if(a==='bgreset'){bgEdit={zoom:1,x:0,y:0};render();return}
+  if(a==='clearbg'){S.bg=null;S.bgZoom=1;S.bgX=0;S.bgY=0;bgEdit=null;store();render();return}
+  if(a==='tab'){
+    const from=PAGES.indexOf(tab),to=PAGES.indexOf(k);
+    if(from>=0&&to>=0&&from!==to)anim=to>from?'l':'r';
+    tab=k;ask='';scrollTo(0,0);
+  }
   if(a==='metric')metric=k;
   if(a==='sel')sel=k;
   sync(S,now);
-  if(a==='mine'){S={example:false,salary:0,payday:1,save:0,already:null,locked:[],zero:[],months:{},dep:[],bin:[],splits:[{goal:'g0',amt:0}],bills:[],goals:[{id:'g0',name:'Emergency',target:25000,base:0}],spends:[],bg:null};tab='plan'}
+  if(a==='mine'){S={example:false,salary:0,payday:1,save:0,already:null,locked:[],zero:[],months:{},dep:[],bin:[],splits:[{goal:'g0',amt:0}],bills:[],goals:[{id:'g0',name:'Emergency',target:25000,base:0}],spends:[],bg:null,bgZoom:1,bgX:0,bgY:0};anim='l';tab='plan'}
   if(a==='spend'){const v=num('amt');if(!v){document.getElementById('amt').focus();return}S.spends.push({id:id(),d:now,amt:v,cat:k})}
   if(a==='del'){const x=S.spends.find(x=>x.id===k);trash(S,'spend',x.cat,x.amt,x);S.spends=S.spends.filter(y=>y!==x)}
   if(a==='deldep'){const x=S.dep.find(x=>x.id===k),g=S.goals.find(g=>g.id===x.goal);trash(S,'dep',g?g.name:'',x.amt,x);S.dep=S.dep.filter(y=>y!==x)}
@@ -379,6 +471,32 @@ document.addEventListener('change',e=>{
   /* only refresh the totals, so a tap on a button right after typing is not lost */
   if(/^(salary|payday|already|sa-\d+|sg-\d+)$/.test(e.target.id)){readPlan();store();document.getElementById('sum').innerHTML=summary(T,money(S,iso(new Date())))}
 });
+
+/* ---- swipe left / right between pages ---- */
+let swX=0,swY=0,swOn=false;
+document.addEventListener('touchstart',e=>{
+  swOn=false;
+  if(bgEdit)return;
+  if(e.touches.length!==1)return;
+  const el=e.target;
+  if(el.closest('input,select,textarea,.chart,nav,#bgmodal'))return;
+  swX=e.touches[0].clientX;swY=e.touches[0].clientY;swOn=true;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!swOn)return;swOn=false;
+  const t=e.changedTouches[0],dx=t.clientX-swX,dy=t.clientY-swY;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.4)return;
+  const i=PAGES.indexOf(tab);
+  if(i<0)return; /* inside Trash: swipe does nothing */
+  const ni=dx<0?i+1:i-1;
+  if(ni<0||ni>=PAGES.length)return;
+  anim=dx<0?'l':'r';
+  tab=PAGES[ni];ask='';msg='';
+  sync(S,iso(new Date()));store();render();
+  scrollTo(0,0);
+},{passive:true});
+document.addEventListener('touchcancel',()=>{swOn=false},{passive:true});
+
 /* long press on a month bar */
 const release=()=>clearTimeout(hold);
 document.addEventListener('pointerdown',e=>{
