@@ -12,12 +12,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;700;800&display=swap">
 <style>
 /* One phone column: today's money is the note at the top, four tabs at the bottom. Colours from Indian banknotes. */
-:root{--bg:#f3f2f7;--card:#fff;--ink:#1d1a2b;--mute:#625e75;--line:#dcd9e6;--note:#cfc3ee;--noteink:#221747;--go:#4a35a8;--gotext:#fff;--bad:#b3261e;--badbg:#fbdcd8;--ok:#17714a;--f:"Anek Malayalam",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121d;--card:#1e1b2b;--ink:#eeecf6;--mute:#a9a4be;--line:#353147;--note:#3a2d6b;--noteink:#f0ebff;--go:#b9a6ff;--gotext:#1a1235;--bad:#ff8a80;--badbg:#4d1f22;--ok:#6fd6a5;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14121d;--card:#1e1b2b;--ink:#eeecf6;--mute:#a9a4be;--line:#353147;--note:#3a2d6b;--noteink:#f0ebff;--go:#b9a6ff;--gotext:#1a1235;--bad:#ff8a80;--badbg:#4d1f22;--ok:#6fd6a5;color-scheme:dark}
+:root{--bg:#f3f2f7;--card:#fff;--ink:#1d1a2b;--mute:#625e75;--line:#dcd9e6;--note:#cfc3ee;--noteink:#221747;--go:#4a35a8;--gotext:#fff;--bad:#b3261e;--badbg:#fbdcd8;--ok:#17714a;--f:"Anek Malayalam",system-ui,sans-serif;
+--card50:rgba(255,255,255,.5);--go50:rgba(74,53,168,.5);--note50:rgba(207,195,238,.5);--badbg50:rgba(251,220,216,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121d;--card:#1e1b2b;--ink:#eeecf6;--mute:#a9a4be;--line:#353147;--note:#3a2d6b;--noteink:#f0ebff;--go:#b9a6ff;--gotext:#1a1235;--bad:#ff8a80;--badbg:#4d1f22;--ok:#6fd6a5;color-scheme:dark;
+--card50:rgba(30,27,43,.5);--go50:rgba(185,166,255,.5);--note50:rgba(58,45,107,.5);--badbg50:rgba(77,31,34,.5)}}
+:root[data-theme="dark"]{--bg:#14121d;--card:#1e1b2b;--ink:#eeecf6;--mute:#a9a4be;--line:#353147;--note:#3a2d6b;--noteink:#f0ebff;--go:#b9a6ff;--gotext:#1a1235;--bad:#ff8a80;--badbg:#4d1f22;--ok:#6fd6a5;color-scheme:dark;
+--card50:rgba(30,27,43,.5);--go50:rgba(185,166,255,.5);--note50:rgba(58,45,107,.5);--badbg50:rgba(77,31,34,.5)}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--f);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px calc(90px + env(safe-area-inset-bottom,0px));position:relative;background-image:var(--bgimg,none);background-size:cover;background-position:center;background-attachment:fixed}
-body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.86;pointer-events:none;z-index:0}
+body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.5;pointer-events:none;z-index:0}
 main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:1}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -48,6 +51,13 @@ nav button{flex:1;min-width:0;max-width:100px;padding:9px 1px;font-size:14px}
 .split{display:flex;gap:8px;align-items:flex-end}.split label{flex:1;min-width:0}
 .icon{display:inline-flex;align-items:center;gap:4px}.danger{border-color:var(--bad);color:var(--bad)}
 .x{border:0;background:none;color:var(--mute);padding:4px 8px}
+/* 50% see-through foreground when a background photo is set; bottom text tabs stay solid */
+body.hasbg .card,body.hasbg button,body.hasbg input,body.hasbg select,body.hasbg textarea{background:var(--card50);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.hasbg .note{background:var(--note50)}
+body.hasbg .note.over{background:var(--badbg50)}
+body.hasbg button.go{background:var(--go50)}
+body.hasbg .x,body.hasbg .chart button{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.hasbg nav,body.hasbg nav button{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
 <body>
